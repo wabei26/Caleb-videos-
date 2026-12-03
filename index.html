@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CAWM - Caleb Music Videos</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#0f0f0f;color:white}
+header{background:#ff0000;padding:15px;text-align:center;position:sticky;top:0;z-index:100}
+header h1{font-size:28px;letter-spacing:2px}
+header p{font-size:13px;opacity:.9}
+.admin-bar{background:#FFD700;color:black;padding:10px;text-align:center;font-size:13px;font-weight:bold}
+.admin-bar button{background:black;color:#FFD700;border:none;padding:6px 12px;border-radius:15px;font-weight:bold;margin-left:8px}
+.search{padding:12px;background:#1a1a1a}
+.search input{width:100%;padding:12px;border-radius:25px;border:none;background:#333;color:white;font-size:15px;outline:none}
+.upload-box{background:#1a1a1a;margin:12px;padding:16px;border-radius:15px;text-align:center;border:2px dashed #ff0000;display:none}
+.btn{background:#ff0000;color:white;border:none;padding:13px 20px;border-radius:25px;font-size:16px;font-weight:bold;width:100%;cursor:pointer}
+.btn-green{background:#25D366}
+.video-card{background:#1a1a1a;margin:12px;border-radius:15px;overflow:hidden}
+.video-card video{width:100%;max-height:320px;background:black;display:block}
+.info{padding:12px}
+.info h3{font-size:16px;margin-bottom:4px}
+.info p{font-size:13px;color:#aaa}
+.actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.actions button{flex:1;padding:10px;border:none;border-radius:20px;font-weight:bold;cursor:pointer;min-width:70px}
+.like{background:#333;color:white}
+.gift{background:#FFD700;color:black}
+.share{background:#25D366;color:white}
+.delete{background:#ff0000;color:white;display:none}
+.gift-box{background:#FFD700;color:black;margin:12px;padding:15px;border-radius:15px;text-align:center}
+.gift-box b{font-size:18px}
+footer{text-align:center;padding:20px;color:#777;font-size:12px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🔥 CAWM 🔥</h1>
+<p>CALEB MUSIC VIDEOS • KITWE, ZAMBIA 🇿🇲</p>
+</header>
+
+<div class="admin-bar" id="adminBar">👤 Visitor Mode | <button onclick="adminLogin()">👑 ADMIN LOGIN</button></div>
+
+<div class="search"><input id="search" placeholder="🔍 Search videos..." oninput="filterVideos()"></div>
+
+<div class="upload-box" id="uploadBox">
+<h3>👑 ADMIN ONLY - Upload Video</h3>
+<p style="font-size:13px;color:#aaa;margin-bottom:12px">Only Caleb can upload. Your video appears at TOP!</p>
+<input type="file" id="fileInput" accept="video/*" style="display:none" onchange="uploadVideo(event)">
+<button class="btn" onclick="document.getElementById('fileInput').click()">+ UPLOAD YOUR VIDEO - TAP HERE</button>
+<input id="titleInput" placeholder="Video title... e.g My New Song" style="width:100%;margin-top:10px;padding:11px;border-radius:10px;border:none;background:#333;color:white">
+</div>
+
+<div class="gift-box">
+🎁 SEND GIFT TO CAWM - ONLY CALEB EARNS<br>
+<b>MTN MoMo: 0762408332</b><br>
+<span style="font-size:13px">Name: Caleb Mwape • All gifts go to Caleb ONLY ❤️</span><br><br>
+<button class="btn btn-green" onclick="window.open('https://wa.me/260762408332?text=Hi%20Caleb!%20I%20want%20to%20send%20a%20gift%20for%20CAWM')">💬 Send Gift on WhatsApp</button>
+</div>
+
+<div id="videos"></div>
+
+<footer>CAWM © 2026 • Owner: Caleb Mwape • Made in Kitwe, Zambia 🇿🇲<br>Only Admin Can Upload / Delete</footer>
+
+<script>
+// ===== ADMIN SETTINGS - ONLY YOU KNOW THIS =====
+const ADMIN_PIN = "2026"; // YOUR SECRET PIN - Change it if you want!
+let isAdmin = false;
+
+let videos = [
+  {title:"CAWM - Welcome Video 🔥", desc:"Caleb • Kitwe, Zambia", url:"", likes:128},
+  {title:"CAWM - My First Song 🎤", desc:"Caleb • New Release", url:"", likes:89}
+];
+
+function adminLogin(){
+  if(isAdmin){
+    isAdmin = false;
+    document.getElementById('uploadBox').style.display="none";
+    document.getElementById('adminBar').innerHTML='👤 Visitor Mode | <button onclick="adminLogin()">👑 ADMIN LOGIN</button>';
+    render(); alert("Logged out of Admin");
+    return;
+  }
+  let pin = prompt("👑 ADMIN ONLY\nEnter Your Secret PIN:");
+  if(pin === ADMIN_PIN){
+    isAdmin = true;
+    document.getElementById('uploadBox').style.display="block";
+    document.getElementById('adminBar').innerHTML='👑 ADMIN: CALEB LOGGED IN ✅ | <button onclick="adminLogin()">Logout</button>';
+    render(); alert("✅ Welcome Boss Caleb! You can now Upload & Delete!");
+    window.scrollTo(0,0);
+  } else if(pin !== null){ alert("❌ WRONG PIN! Only Caleb is Admin!"); }
+}
+
+function render(){
+  let list = document.getElementById('videos');
+  list.innerHTML = "";
+  videos.forEach((v,i)=>{
+    let videoHtml = v.url ? `<video controls src="${v.url}"></video>` : `<div style="background:linear-gradient(45deg,#ff0000,#ff6600);height:200px;display:flex;align-items:center;justify-content:center;font-size:50px">🎬</div>`;
+    let deleteBtn = isAdmin ? `<button class="delete" style="display:block" onclick="deleteVideo(${i})">🗑️ Delete</button>` : ``;
+    list.innerHTML += `<div class="video-card">${videoHtml}<div class="info"><h3>${v.title}</h3><p>${v.desc} • ❤️ ${v.likes} likes</p><div class="actions"><button class="like" onclick="likeVideo(${i})">❤️ Like</button><button class="gift" onclick="gift()">🎁 Gift</button><button class="share" onclick="shareVideo('${v.title}')">↗️ Share</button>${deleteBtn}</div></div></div>`;
+  });
+}
+function uploadVideo(e){
+  if(!isAdmin){ alert("❌ Only Admin Caleb can upload!"); return; }
+  let file = e.target.files[0];
+  if(!file){ alert("No video selected"); return; }
+  let title = document.getElementById('titleInput').value || file.name;
+  let url = URL.createObjectURL(file);
+  videos.unshift({title:title, desc:"Caleb • Just Now • NEW", url:url, likes:0});
+  document.getElementById('titleInput').value = "";
+  render(); alert("✅ SUCCESS! Your video is LIVE at the TOP!");
+  window.scrollTo(0,0);
+}
+function deleteVideo(i){
+  if(!isAdmin){ alert("❌ Only Admin can delete!"); return; }
+  if(confirm("Delete this video forever?")){
+    videos.splice(i,1); render(); alert("Deleted!");
+  }
+}
+function likeVideo(i){ videos[i].likes++; render(); }
+function gift(){ window.open('https://wa.me/260762408332?text=Hi%20Caleb!%20I%20want%20to%20send%20a%20gift'); }
+function shareVideo(t){
+  let text = "Watch " + t + " on CAWM! https://cawm-videos.netlify.app";
+  if(navigator.share){ navigator.share({text:text}); } else { navigator.clipboard.writeText(text); alert("Link copied!"); }
+}
+function filterVideos(){
+  let q = document.getElementById('search').value.toLowerCase();
+  let cards = document.querySelectorAll('.video-card');
+  videos.forEach((v,i)=>{ if(cards[i]) cards[i].style.display = v.title.toLowerCase().includes(q) ? "block":"none"; });
+}
+render();
+</script>
+</body>
+</html>
